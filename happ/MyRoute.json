@@ -8,10 +8,10 @@
   "DomesticDNSType": "DoU",
   "DomesticDNSDomain": "1.1.1.1",
   "DomesticDNSIP": "1.1.1.1",
-  "Geoipurl": "https://cdn.jsdelivr.net/gh/SpeedeMiner/Geoip-ru-server@release/geoip_RU.dat?v=1796362089",
-  "Geositeurl": "https://cdn.jsdelivr.net/gh/SpeedeMiner/Geosite-ru-light@release/geosite_RU.dat?v=1796362089",
-  "LastUpdated": "1796362089",
-  "lastUpdatedDate": "1796362089",
+  "Geoipurl": "https://cdn.jsdelivr.net/gh/SpeedeMiner/Geoip-ru-server@release/geoip_RU.dat?v=1796477882",
+  "Geositeurl": "https://cdn.jsdelivr.net/gh/SpeedeMiner/Geosite-ru-light@release/geosite_RU.dat?v=1796477882",
+  "LastUpdated": "1796477882",
+  "lastUpdatedDate": "1796477882",
   "DnsHosts": {
     "lkfl2.nalog.ru": "213.24.64.175",
     "lknpd.nalog.ru": "213.24.64.181"
