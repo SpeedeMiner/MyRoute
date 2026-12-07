@@ -3,7 +3,7 @@
 set -euo pipefail
 
 failed=0
-for file in happ/MyRoute.json happ/happ-routing-link.txt; do
+for file in happ/MyRoute.json happ/happ-routing-link.txt incy/incy-routing-link.txt; do
   url="https://purge.jsdelivr.net/gh/SpeedeMiner/MyRoute@main/${file}"
   echo "Purging ${file}"
   if ! body="$(curl --fail-with-body --silent --show-error --location \

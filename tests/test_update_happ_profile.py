@@ -50,11 +50,16 @@ def test_generation_check_and_readme_preservation(project):
     assert readme.endswith("This paragraph must survive.\n")
     assert readme.count(mod.BEGIN) == 1
     assert "1795181278" in readme
+    happ = (project / mod.DEEPLINK).read_text(encoding="utf-8")
+    incy = (project / mod.INCY_DEEPLINK).read_text(encoding="utf-8")
+    assert incy == happ.replace("happ://", "incy://", 1)
+    assert base64.b64decode(incy.strip().removeprefix("incy://routing/add/"), validate=True) == base64.b64decode(happ.strip().removeprefix("happ://routing/add/"), validate=True)
+    assert f"[**Быстрый импорт маршрутизации в Incy**]({incy.strip()})" in readme
 
 
 @pytest.mark.parametrize("changed", [
     "Geoipurl", "Geositeurl", "LastUpdated", "lastUpdatedDate",
-    "other-rule", "legacy-duplicate", "deeplink", "README",
+    "other-rule", "legacy-duplicate", "deeplink", "incy-deeplink", "README",
 ])
 def test_check_rejects_out_of_sync_artifacts(project, changed):
     mod.generate(project, 1795181278)
@@ -70,6 +75,9 @@ def test_check_rejects_out_of_sync_artifacts(project, changed):
     elif changed == "deeplink":
         path = project / mod.DEEPLINK
         path.write_text("happ://routing/add/WRONG\n", encoding="utf-8")
+    elif changed == "incy-deeplink":
+        path = project / mod.INCY_DEEPLINK
+        path.write_text("incy://routing/add/WRONG\n", encoding="utf-8")
     else:
         path = project / mod.README
         path.write_text(path.read_text(encoding="utf-8").replace("1795181278", "0000000000"), encoding="utf-8")

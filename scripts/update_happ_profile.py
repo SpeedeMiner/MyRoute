@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate and validate Happ profile, deep link, and synchronized README section."""
+"""Generate and validate Happ profile, Happ/Incy deep links, and synchronized README section."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ TEMPLATE = Path("happ/MyRoute.template.json")
 PROFILE = Path("happ/MyRoute.json")
 LEGACY_PROFILE = Path("happ/ru-speede-vpn.json")
 DEEPLINK = Path("happ/happ-routing-link.txt")
+INCY_DEEPLINK = Path("incy/incy-routing-link.txt")
 README = Path("README.md")
 TOKEN = "{TIMESTAMP}"
 BEGIN = "<!-- BEGIN_HAPP_LINK -->"
@@ -61,11 +62,14 @@ def create_deeplink(profile: dict[str, Any]) -> str:
 
 
 def readme_section(timestamp: int, deeplink: str) -> str:
+    incy_deeplink = deeplink.replace("happ://", "incy://", 1)
     return (
         f"{BEGIN}\n"
         f"**Последнее обновление (Unix UTC):** `{timestamp}`\n\n"
         f"[**Быстрый импорт маршрутизации в Happ**]({deeplink})\n\n"
-        "[Открыть deeplink текстом](happ/happ-routing-link.txt) · "
+        f"[**Быстрый импорт маршрутизации в Incy**]({incy_deeplink})\n\n"
+        "[Deeplink Happ текстом](happ/happ-routing-link.txt) · "
+        "[Deeplink Incy текстом](incy/incy-routing-link.txt) · "
         "[JSON-профиль](happ/MyRoute.json)\n"
         f"{END}"
     )
@@ -96,6 +100,8 @@ def generate(root: Path, timestamp: int) -> None:
     # Remove the obsolete compatibility copy when upgrading existing checkouts.
     (root / LEGACY_PROFILE).unlink(missing_ok=True)
     (root / DEEPLINK).write_text(deeplink + "\n", encoding="utf-8")
+    (root / INCY_DEEPLINK).parent.mkdir(parents=True, exist_ok=True)
+    (root / INCY_DEEPLINK).write_text(deeplink.replace("happ://", "incy://", 1) + "\n", encoding="utf-8")
     (root / README).write_text(updated_readme, encoding="utf-8")
 
 
@@ -118,6 +124,8 @@ def check(root: Path) -> None:
     expected_deeplink = create_deeplink(expected)
     if (root / DEEPLINK).read_text(encoding="utf-8") != expected_deeplink + "\n":
         raise ProfileError(f"{DEEPLINK} is not the exact Base64 of the current JSON")
+    if (root / INCY_DEEPLINK).read_text(encoding="utf-8") != expected_deeplink.replace("happ://", "incy://", 1) + "\n":
+        raise ProfileError(f"{INCY_DEEPLINK} is not the exact Base64 of the current JSON")
     readme_text = (root / README).read_text(encoding="utf-8")
     if replace_readme_section(readme_text, readme_section(int(ts), expected_deeplink)) != readme_text:
         raise ProfileError("README.md link block or timestamp does not match the published JSON")
@@ -131,11 +139,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.check:
             check(args.root)
-            print("OK: Happ MyRoute.json, 4 timestamps, Base64 and README are synchronized")
+            print("OK: MyRoute.json, 4 timestamps, Happ/Incy Base64 and README are synchronized")
         else:
             timestamp = int(time.time())
             generate(args.root, timestamp)
-            print(f"Updated Happ profile and deeplink, Unix UTC timestamp: {timestamp}")
+            print(f"Updated Happ profile and Happ/Incy deeplinks, Unix UTC timestamp: {timestamp}")
     except (ProfileError, OSError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
